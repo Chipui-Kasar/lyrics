@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         },
       ],
       openRouterModel: "google/gemini-2.5-flash-lite",
-      groqModel: "llama-3.3-70b-versatile",
+      groqModel: "openai/gpt-oss-120b",
       temperature: 0.1,
       maxTokens: 2048,
       jsonMode: true,

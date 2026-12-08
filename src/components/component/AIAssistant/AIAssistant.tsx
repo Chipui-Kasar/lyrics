@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { X, Send, BotMessageSquare, User, RotateCcw } from "lucide-react";
+import MarkdownMessage from "./MarkdownMessage";
 
 interface Message {
   id: string;
@@ -203,100 +204,6 @@ export default function AIAssistant() {
     }
   };
 
-  // Convert a plain-text chunk's bare URLs/emails into clickable links
-  const linkifyPlainText = useCallback(
-    (text: string, keyPrefix: string): (string | React.ReactElement)[] => {
-      const bareRegex = /(https?:\/\/[^\s)]+)|([\w.+-]+@[\w-]+\.[\w.-]+)/g;
-      const out: (string | React.ReactElement)[] = [];
-      let last = 0;
-      let m;
-
-      while ((m = bareRegex.exec(text)) !== null) {
-        if (m.index > last) out.push(text.substring(last, m.index));
-
-        const isEmail = !!m[2];
-        const url = isEmail ? `mailto:${m[0]}` : m[0];
-        out.push(
-          <a
-            key={`${keyPrefix}-${m.index}`}
-            href={url}
-            target={isEmail ? undefined : "_blank"}
-            rel={isEmail ? undefined : "noopener noreferrer"}
-            className="text-primary underline hover:text-primary/80 font-medium"
-          >
-            {m[0]}
-          </a>,
-        );
-
-        last = m.index + m[0].length;
-      }
-
-      if (last < text.length) out.push(text.substring(last));
-      return out.length > 0 ? out : [text];
-    },
-    [],
-  );
-
-  // Parse markdown links and convert to JSX
-  const parseMarkdownLinks = useCallback(
-    (text: string) => {
-      const parts: (string | React.ReactElement)[] = [];
-      let lastIndex = 0;
-
-      // Regex to match markdown links: [text](url)
-      const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-      let match;
-
-      while ((match = linkRegex.exec(text)) !== null) {
-        // Add text before the link, linkifying any bare URLs/emails in it
-        if (match.index > lastIndex) {
-          parts.push(
-            ...linkifyPlainText(
-              text.substring(lastIndex, match.index),
-              `pre-${lastIndex}`,
-            ),
-          );
-        }
-
-        // Add the link
-        const linkText = match[1];
-        const linkUrl = match[2];
-        const isInternal = linkUrl.startsWith("/");
-        parts.push(
-          <a
-            key={match.index}
-            href={linkUrl}
-            className="text-primary underline hover:text-primary/80 font-medium"
-            target={isInternal ? undefined : "_blank"}
-            rel={isInternal ? undefined : "noopener noreferrer"}
-            onClick={
-              isInternal
-                ? (e) => {
-                    e.preventDefault();
-                    window.location.href = linkUrl;
-                  }
-                : undefined
-            }
-          >
-            {linkText}
-          </a>,
-        );
-
-        lastIndex = match.index + match[0].length;
-      }
-
-      // Add remaining text, linkifying any bare URLs/emails in it
-      if (lastIndex < text.length) {
-        parts.push(
-          ...linkifyPlainText(text.substring(lastIndex), `post-${lastIndex}`),
-        );
-      }
-
-      return parts.length > 0 ? parts : [text];
-    },
-    [linkifyPlainText],
-  );
-
   return (
     <>
       {/* Floating Button */}
@@ -393,17 +300,19 @@ export default function AIAssistant() {
                   </div>
                 )}
                 <div
-                  className={`max-w-[75%] rounded-2xl px-4 py-2.5 shadow-sm ${
+                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 shadow-sm ${
                     msg.role === "user"
                       ? "bg-primary text-primary-foreground"
                       : "bg-card text-card-foreground"
                   }`}
                 >
-                  <div className="text-sm whitespace-pre-wrap break-words">
-                    {msg.role === "assistant"
-                      ? parseMarkdownLinks(msg.content)
-                      : msg.content}
-                  </div>
+                  {msg.role === "assistant" ? (
+                    <MarkdownMessage content={msg.content} />
+                  ) : (
+                    <div className="text-sm whitespace-pre-wrap break-words">
+                      {msg.content}
+                    </div>
+                  )}
                   <span
                     className={`text-xs mt-1 block ${
                       msg.role === "user"

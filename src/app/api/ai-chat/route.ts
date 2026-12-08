@@ -171,7 +171,16 @@ RESPONSE GUIDELINES:
 - If user searches for something specific, use the "ARTISTS MATCHING YOUR QUERY" / "SONGS MATCHING YOUR QUERY" sections
 - Mention album names and release years when available
 - Group information logically (by artist, by genre, by village, etc.)
-- Make every song title and artist name a clickable link${databaseContext}`;
+- Make every song title and artist name a clickable link
+
+FORMATTING (the chat window renders a small subset of Markdown):
+- Start with a short one-sentence answer, then details
+- Use **bold** sparingly for key names or labels
+- Use "- " bullet lists or "1. " numbered lists for multiple items; keep each item to one line
+- Use a short "### Heading" only when grouping several sections
+- Separate paragraphs and sections with a blank line
+- Do NOT use tables, code blocks, blockquotes or emojis
+- Keep replies compact: the chat window is narrow${databaseContext}`;
 
     // Combine system prompt with user message
     const fullPrompt = `${systemPrompt}
@@ -183,8 +192,8 @@ Provide a helpful response based on the website context above.`;
     // Try OpenRouter first, fall back to Groq if it fails
     const text = await chatCompletion({
       messages: [{ role: "user", content: fullPrompt }],
-      openRouterModel: "google/gemini-2.5-flash",
-      groqModel: "llama-3.3-70b-versatile",
+      openRouterModel: "~google/gemini-flash-latest",
+      groqModel: "openai/gpt-oss-120b",
       maxTokens: 2048,
     });
 
