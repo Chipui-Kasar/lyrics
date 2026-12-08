@@ -30,9 +30,9 @@ const Footer = () => {
         <div className="footer-grid grid gap-8 md:grid-cols-2 grid-cols-2 lg:grid-cols-4">
           {/* Brand Section */}
           <div className="footer-brand space-y-4 col-span-2 lg:col-span-1">
-            <h3 className="footer-title text-lg font-semibold text-foreground">
+            <h2 className="footer-title text-lg font-semibold text-foreground">
               Tangkhul Lyrics
-            </h3>
+            </h2>
             <p className="footer-description">
               Preserving Tangkhul cultural through music and lyrics. Discover,
               contribute, and celebrate our rich musical tradition.
@@ -41,9 +41,9 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="footer-section space-y-4">
-            <h4 className="footer-section-title text-base font-medium text-foreground">
+            <h3 className="footer-section-title text-base font-medium text-foreground">
               Quick Links
-            </h4>
+            </h3>
             <ul className="footer-links space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.name} className="footer-link-item">
@@ -62,9 +62,9 @@ const Footer = () => {
 
           {/* Support */}
           <div className="footer-section space-y-4">
-            <h4 className="footer-section-title text-base font-medium text-foreground">
+            <h3 className="footer-section-title text-base font-medium text-foreground">
               Support
-            </h4>
+            </h3>
             <ul className="footer-links space-y-2">
               {supportLinks.map((link) => (
                 <li key={link.name} className="footer-link-item">
@@ -83,9 +83,9 @@ const Footer = () => {
 
           {/* Legal */}
           <div className="footer-section space-y-4">
-            <h4 className="footer-section-title text-base font-medium text-foreground">
+            <h3 className="footer-section-title text-base font-medium text-foreground">
               Legal
-            </h4>
+            </h3>
             <ul className="footer-links space-y-2">
               {legalLinks.map((link) => (
                 <li key={link.name} className="footer-link-item">

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { LayoutGrid, List } from "lucide-react";
 
 type View = "grid" | "list";
 
 const STORAGE_KEY = "tl-artist-view";
+const CONTAINER_ID = "artist-view-container";
 
 const LAYOUT: Record<View, string> = {
   grid: "gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5",
@@ -29,7 +30,9 @@ export default function ArtistViewToggle({
 }) {
   const [view, setView] = useState<View>("grid");
 
-  useEffect(() => {
+  // Layout effect, not a plain effect: on client-side navigation the saved
+  // view is applied before the browser paints, so the grid never flashes.
+  useLayoutEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === "grid" || saved === "list") setView(saved);
@@ -86,11 +89,30 @@ export default function ArtistViewToggle({
         </div>
       </div>
       <div
+        id={CONTAINER_ID}
         data-view={view}
         className={`group mt-6 grid ${LAYOUT[view]}`}
+        // The inline script below may switch this to list view before
+        // React hydrates; React then catches up from localStorage.
+        suppressHydrationWarning
       >
         {children}
       </div>
+      {/* On a full page load the server HTML always shows the grid. Apply a
+          saved list choice while the HTML is still being parsed, before the
+          first paint, so switching after hydration can't shift the layout
+          (it was most of the homepage's Cumulative Layout Shift). */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `try{if(localStorage.getItem(${JSON.stringify(
+            STORAGE_KEY,
+          )})==="list"){var e=document.getElementById(${JSON.stringify(
+            CONTAINER_ID,
+          )});if(e){e.setAttribute("data-view","list");e.className=${JSON.stringify(
+            `group mt-6 grid ${LAYOUT.list}`,
+          )}}}}catch(_){}`,
+        }}
+      />
     </>
   );
 }
